@@ -150,9 +150,13 @@ jobs:
             type=sha,prefix=main-,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' }}
             type=raw,value=${{ steps.version.outputs.factorio }},enable=${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-          # The generated labels override the Dockerfile's; the image's version label is the Factorio version, never the git ref.
+          # The generated labels override the Dockerfile's, so these restate it: the version is the Factorio version, never
+          # the git ref; the license is the Dockerfile's SPDX id, not GitHub's; the description is the Dockerfile's, not the
+          # repo's. Keep them equal to the Dockerfile's LABEL lines.
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.factorio }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+            org.opencontainers.image.description=Crit-Fumble Factorio dedicated server container
 
       - name: Build + push
         if: steps.published.outputs.skip != 'true'
